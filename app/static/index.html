@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FreeTTS — Local HD Neural Speech Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Slim Left Navigation Rail (Iris Assistant inspired) -->
+    <aside class="icon-rail" aria-label="Studio Navigation">
+      <div class="rail-brand" title="FreeTTS Local Studio">
+        <span class="brand-mark">FT</span>
+      </div>
+
+      <nav class="rail-group">
+        <button class="rail-btn active" data-scroll="#composerSection" title="Script Composer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </button>
+        <button class="rail-btn" data-scroll="#voiceSection" title="Voice Library">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        </button>
+        <button class="rail-btn" id="openPronunciationBtn" title="Pronunciation Dictionary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        </button>
+        <button class="rail-btn" data-scroll="#historySection" title="Generated Audios">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+        </button>
+      </nav>
+
+      <div class="rail-footer">
+        <button class="rail-btn" id="themeToggleBtn" title="Switch Dark / Warm Light Theme">
+          <svg id="themeIconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+          <svg id="themeIconMoon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Studio Frame -->
+    <div class="main-frame">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 class="app-title">FreeTTS <span class="title-sub">Local Studio</span></h1>
+          <div class="status-pill" id="engineStatusPill">
+            <span class="status-dot"></span>
+            <span id="engineStatusText">Local HD Ready • 100% Free</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="active-voice-chip" id="activeVoiceChip">
+            <span class="chip-label">Voice</span>
+            <strong id="activeVoiceName">Adam HD</strong>
+            <span class="mono-tag" id="activeVoiceEngine">Local</span>
+          </div>
+          <button class="btn-ghost" id="pronunciationTopBtn">Pronunciation</button>
+        </div>
+      </header>
+
+      <main class="workspace-grid">
+        <!-- LEFT COLUMN: Editor + Effects + Voice Library -->
+        <div class="workspace-left">
+          <!-- Script Composer Card -->
+          <section class="panel composer-panel fade-up" id="composerSection" style="--stagger: 0ms">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <h2>Script Input</h2>
+                <span class="mono-pill">Unlimited • 5,000+ Chars</span>
+              </div>
+              <div class="composer-tools">
+                <label class="tool-btn" title="Import .txt, .md, .srt, or .docx">
+                  <input type="file" id="fileImportInput" accept=".txt,.md,.srt,.docx" hidden />
+                  <span>Import File</span>
+                </label>
+                <label class="toggle-chip" title="Use Speaker 1: / Speaker 2: lines for two voices">
+                  <input type="checkbox" id="twoSpeakersToggle" />
+                  <span>Two Speakers</span>
+                </label>
+                <button class="tool-btn" id="clearTextBtn" title="Clear script">Clear</button>
+              </div>
+            </div>
+
+            <!-- Optional Second Speaker Row -->
+            <div class="speaker2-bar hidden" id="speaker2Bar">
+              <span class="mono-label">Speaker 1: <strong id="spk1Label">Adam HD</strong></span>
+              <span class="divider-dot">•</span>
+              <label class="spk2-picker">
+                <span class="mono-label">Speaker 2:</span>
+                <select id="voice2Select"></select>
+              </label>
+              <span class="hint-text">Prefix lines with <code>Speaker 1:</code> / <code>Speaker 2:</code></span>
+            </div>
+
+            <div class="editor-wrap">
+              <textarea
+                id="scriptInput"
+                rows="9"
+                placeholder="Paste your narration, documentary script, or long-form story here (5,000, 10,000, or 50,000+ characters supported smoothly with automatic sentence chunking and zero CAPTCHA)..."
+                spellcheck="true"
+              ></textarea>
+            </div>
+
+            <!-- Editor Footer Bar: Pause Chips + Live Metrics -->
+            <div class="editor-meta-bar">
+              <div class="pause-chips">
+                <span class="mono-label">Insert Pause:</span>
+                <button class="chip-btn" data-pause="[pause:short]">Short</button>
+                <button class="chip-btn" data-pause="[pause:medium]">Medium</button>
+                <button class="chip-btn" data-pause="[pause:long]">Long</button>
+              </div>
+              <div class="live-metrics mono">
+                <span id="charCount">0 chars</span>
+                <span class="sep">/</span>
+                <span id="wordCount">0 words</span>
+                <span class="sep">•</span>
+                <span id="estDuration">~0:00</span>
+              </div>
+            </div>
+
+            <!-- Voice Effects & Controls Strip -->
+            <div class="effects-drawer">
+              <div class="effects-grid">
+                <div class="slider-group">
+                  <div class="slider-head">
+                    <label for="rateSlider">Speed</label>
+                    <span class="mono-val" id="rateVal">0%</span>
+                  </div>
+                  <input type="range" id="rateSlider" min="-100" max="100" value="0" step="5" />
+                </div>
+
+                <div class="slider-group">
+                  <div class="slider-head">
+                    <label for="pitchSlider">Pitch</label>
+                    <span class="mono-val" id="pitchVal">0</span>
+                  </div>
+                  <input type="range" id="pitchSlider" min="-100" max="100" value="0" step="5" />
+                </div>
+
+                <div class="slider-group">
+                  <div class="slider-head">
+                    <label for="volumeSlider">Volume</label>
+                    <span class="mono-val" id="volumeVal">100%</span>
+                  </div>
+                  <input type="range" id="volumeSlider" min="20" max="200" value="100" step="5" />
+                </div>
+              </div>
+
+              <div class="effects-footer">
+                <div class="effects-options">
+                  <label class="check-label">
+                    <input type="checkbox" id="studioPolishToggle" checked />
+                    <span>Studio Clarity EQ</span>
+                  </label>
+                  <label class="check-label">
+                    <input type="checkbox" id="rememberSettingsToggle" checked />
+                    <span>Remember settings</span>
+                  </label>
+                  <div class="segmented-mini" role="group" aria-label="Output format">
+                    <button class="seg-btn active" data-format="mp3">MP3</button>
+                    <button class="seg-btn" data-format="wav">WAV</button>
+                  </div>
+                  <button class="link-btn" id="resetEffectsBtn">Reset</button>
+                </div>
+
+                <button class="cta-generate" id="generateBtn">
+                  <span class="cta-dot"></span>
+                  <span class="cta-text" id="generateBtnText">Generate Audio</span>
+                  <span class="cta-arrow" aria-hidden="true">→</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Live Chunk Progress Bar -->
+            <div class="progress-panel hidden" id="progressPanel">
+              <div class="progress-top">
+                <span id="progressMessage">Preparing synthesis...</span>
+                <span class="mono" id="progressPct">0%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Voice Library Panel -->
+          <section class="panel voices-panel fade-up" id="voiceSection" style="--stagger: 120ms">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <h2>Voices</h2>
+                <span class="mono-pill" id="voiceCountBadge">45 voices</span>
+              </div>
+              <div class="voice-header-actions">
+                <button class="btn-subtle" id="loadMoreVoicesBtn">Load 300+ Global Voices</button>
+              </div>
+            </div>
+
+            <div class="voice-filters">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="text" id="voiceSearchInput" placeholder="Search Adam HD, Heart, Andrew, Documentary, Urdu..." />
+              </div>
+
+              <div class="filter-row">
+                <div class="segmented-engine" role="group" aria-label="Engine filter">
+                  <button class="seg-btn active" data-engine="all">All</button>
+                  <button class="seg-btn" data-engine="kokoro">Local Offline HD</button>
+                  <button class="seg-btn" data-engine="edge">Edge Neural HD</button>
+                </div>
+
+                <button class="fav-filter-btn" id="favFilterBtn" title="Show favorites only">★ Favorites</button>
+
+                <select id="langFilter" aria-label="Language filter"><option value="all">All Languages</option></select>
+                <select id="countryFilter" aria-label="Country filter"><option value="all">All Countries</option></select>
+                <select id="genderFilter" aria-label="Gender filter">
+                  <option value="all">All Genders</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="voice-grid" id="voiceGrid"></div>
+          </section>
+        </div>
+
+        <!-- RIGHT COLUMN: Studio Player & Persistent History -->
+        <aside class="workspace-right fade-up" id="historySection" style="--stagger: 200ms">
+          <section class="panel history-panel">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <h2>Generated Audios</h2>
+                <span class="mono-pill" id="historyCountBadge">0</span>
+              </div>
+              <div class="history-actions">
+                <button class="tool-btn" id="downloadAllBtn" title="Download all as ZIP">ZIP All</button>
+                <button class="tool-btn danger" id="clearHistoryBtn" title="Clear all generated audios">Clear</button>
+              </div>
+            </div>
+
+            <!-- Active Studio Player -->
+            <div class="studio-player hidden" id="studioPlayer">
+              <div class="player-top">
+                <div class="player-meta">
+                  <div class="eq-bars" id="eqBars" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span>
+                  </div>
+                  <div>
+                    <div class="player-title" id="playerTitle">No audio selected</div>
+                    <div class="player-sub mono" id="playerSub">Adam HD • 0:00</div>
+                  </div>
+                </div>
+                <a class="icon-dl-btn" id="playerDownloadLink" download title="Download Audio">↓</a>
+              </div>
+
+              <div class="player-controls">
+                <button class="play-circle" id="playerPlayBtn" aria-label="Play or Pause">▶</button>
+                <input type="range" class="seek-bar" id="playerSeek" min="0" max="100" value="0" step="0.1" />
+                <span class="mono time-readout" id="playerTime">0:00 / 0:00</span>
+                <button class="speed-pill mono" id="playerSpeedBtn" title="Playback preview speed">1x</button>
+              </div>
+              <audio id="mainAudio" preload="metadata"></audio>
+            </div>
+
+            <div class="history-list" id="historyList">
+              <div class="empty-state">
+                <p>No generated narrations yet.</p>
+                <span>Select <strong>Adam HD</strong>, paste any script (5,000+ characters supported), and click <strong>Generate Audio</strong>.</span>
+              </div>
+            </div>
+          </section>
+        </aside>
+      </main>
+    </div>
+  </div>
+
+  <!-- Hidden Preview Audio Player -->
+  <audio id="previewAudio" preload="none"></audio>
+
+  <!-- Pronunciation Dictionary Modal -->
+  <div class="modal-backdrop hidden" id="pronunciationModal" role="dialog" aria-modal="true" aria-labelledby="pronTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="pronTitle">Custom Pronunciation Dictionary</h3>
+          <p class="modal-sub">Ensure historical names, brands, and foreign terms are pronounced naturally across all chunks.</p>
+        </div>
+        <button class="close-btn" id="closePronModalBtn" aria-label="Close">✕</button>
+      </div>
+
+      <div class="pron-add-row">
+        <input type="text" id="pronTermInput" placeholder="Written term (e.g., Cao Cao)" />
+        <span class="arrow-sep">→</span>
+        <input type="text" id="pronSpokenInput" placeholder="Spoken form (e.g., Tsao Tsao)" />
+        <button class="btn-primary-sm" id="addPronBtn">Add</button>
+      </div>
+
+      <div class="pron-list" id="pronList"></div>
+
+      <div class="modal-footer">
+        <span class="hint-text">Applied automatically during synthesis with whole-word matching.</span>
+        <button class="btn-primary-sm" id="savePronBtn">Save Dictionary</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notice -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

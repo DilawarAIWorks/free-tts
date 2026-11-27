@@ -1,0 +1,29 @@
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+*.egg-info/
+dist/
+build/
+
+# Downloaded Kokoro-82M ONNX model files (auto-downloaded on first run, ~337 MB)
+models/
+
+# Local runtime audio, voice previews, history & pronunciation settings
+outputs/
+
+# OS & Editor metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log
